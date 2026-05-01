@@ -2,24 +2,58 @@ const fs = require("fs");
 const http = require("http");
 const https = require("https");
 const path = require("path");
+const crypto = require("crypto");
 const express = require("express");
 
 const app = express();
 const PORT = Number(process.env.PORT || 3000);
 const DATA_FILE = path.resolve(process.env.DATA_FILE || path.join(__dirname, "data", "locations.json"));
 const DATA_DIR = path.dirname(DATA_FILE);
+const EVALUATOR_PASSWORD = process.env.EVALUATOR_PASSWORD || "123456";
+const SESSION_TTL_MS = 1000 * 60 * 60 * 8;
 
 const clients = new Set();
+const sessions = new Map();
 let locations = loadLocations();
 
 app.use(express.json({ limit: "32kb" }));
+app.use(express.urlencoded({ extended: false }));
 app.use(express.static(path.join(__dirname, "public")));
 
 app.get("/api/health", (_req, res) => {
   res.json({ ok: true, users: Object.keys(locations).length });
 });
 
-app.get("/api/locations", (_req, res) => {
+app.get("/api/evaluator/session", requireEvaluator, (_req, res) => {
+  res.json({ ok: true });
+});
+
+app.post("/api/evaluator/login", (req, res) => {
+  const password = typeof req.body.password === "string" ? req.body.password : "";
+
+  if (!timingSafeEqual(password, EVALUATOR_PASSWORD)) {
+    return res.status(401).json({ error: "Invalid evaluator password." });
+  }
+
+  const token = crypto.randomBytes(32).toString("hex");
+  sessions.set(token, Date.now() + SESSION_TTL_MS);
+  res.cookie("evaluator_session", token, {
+    httpOnly: true,
+    maxAge: SESSION_TTL_MS,
+    sameSite: "lax",
+    secure: Boolean(process.env.SSL_KEY_PATH && process.env.SSL_CERT_PATH)
+  });
+  res.json({ ok: true });
+});
+
+app.post("/api/evaluator/logout", (req, res) => {
+  const token = getCookie(req, "evaluator_session");
+  if (token) sessions.delete(token);
+  res.clearCookie("evaluator_session");
+  res.json({ ok: true });
+});
+
+app.get("/api/locations", requireEvaluator, (_req, res) => {
   res.json({ locations: Object.values(locations) });
 });
 
@@ -40,7 +74,7 @@ app.post("/api/location", (req, res) => {
   res.status(202).json({ ok: true, location: payload });
 });
 
-app.get("/api/locations/stream", (req, res) => {
+app.get("/api/locations/stream", requireEvaluator, (req, res) => {
   res.writeHead(200, {
     "Cache-Control": "no-cache, no-transform",
     Connection: "keep-alive",
@@ -56,16 +90,20 @@ app.get("/api/locations/stream", (req, res) => {
   });
 });
 
-app.get("/admin", (_req, res) => {
+app.get("/admin", requireEvaluatorPage, (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "admin.html"));
 });
 
-app.get("/evaluator", (_req, res) => {
+app.get("/evaluator", requireEvaluatorPage, (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "admin.html"));
 });
 
 app.get("/user", (_req, res) => {
   res.sendFile(path.join(__dirname, "public", "user.html"));
+});
+
+app.get("/login", (_req, res) => {
+  res.sendFile(path.join(__dirname, "public", "login.html"));
 });
 
 if (require.main === module) {
@@ -94,6 +132,52 @@ function createServer(handler) {
   }
 
   return http.createServer(handler);
+}
+
+function requireEvaluatorPage(req, res, next) {
+  if (isEvaluatorAuthenticated(req)) return next();
+  res.redirect(`/login?next=${encodeURIComponent(req.originalUrl)}`);
+}
+
+function requireEvaluator(req, res, next) {
+  if (isEvaluatorAuthenticated(req)) return next();
+  res.status(401).json({ error: "Evaluator login required." });
+}
+
+function isEvaluatorAuthenticated(req) {
+  const token = getCookie(req, "evaluator_session");
+  const expiresAt = token ? sessions.get(token) : null;
+
+  if (!expiresAt) return false;
+  if (expiresAt < Date.now()) {
+    sessions.delete(token);
+    return false;
+  }
+
+  sessions.set(token, Date.now() + SESSION_TTL_MS);
+  return true;
+}
+
+function getCookie(req, name) {
+  const header = req.headers.cookie || "";
+  const cookies = header.split(";").map((item) => item.trim());
+
+  for (const cookie of cookies) {
+    const index = cookie.indexOf("=");
+    if (index === -1) continue;
+    const key = cookie.slice(0, index);
+    if (key === name) return decodeURIComponent(cookie.slice(index + 1));
+  }
+
+  return "";
+}
+
+function timingSafeEqual(value, expected) {
+  const valueBuffer = Buffer.from(value);
+  const expectedBuffer = Buffer.from(expected);
+
+  if (valueBuffer.length !== expectedBuffer.length) return false;
+  return crypto.timingSafeEqual(valueBuffer, expectedBuffer);
 }
 
 function normalizeLocation(body) {

@@ -7,6 +7,7 @@ const state = {
 
 const els = {
   fallback: document.querySelector("#adminFallback"),
+  logout: document.querySelector("#logoutButton"),
   userCount: document.querySelector("#userCount"),
   userList: document.querySelector("#userList")
 };
@@ -15,6 +16,11 @@ window.addEventListener("load", () => {
   initAdminMap();
   loadSnapshot();
   connectStream();
+});
+
+els.logout.addEventListener("click", async () => {
+  await fetch("/api/evaluator/logout", { method: "POST" });
+  window.location.assign("/login?next=/evaluator");
 });
 
 function initAdminMap() {
@@ -31,6 +37,10 @@ function initAdminMap() {
 async function loadSnapshot() {
   try {
     const response = await fetch("/api/locations");
+    if (response.status === 401) {
+      redirectToLogin();
+      return;
+    }
     const data = await response.json();
     applyLocations(data.locations || []);
   } catch (_error) {
@@ -45,6 +55,10 @@ function connectStream() {
     const message = JSON.parse(event.data);
     if (message.locations) applyLocations(message.locations);
     if (message.location) applyLocations([message.location]);
+  };
+
+  source.onerror = () => {
+    if (state.locations.size === 0) redirectToLogin();
   };
 }
 
@@ -133,4 +147,8 @@ function escapeText(value) {
     '"': "&quot;",
     "'": "&#039;"
   }[char]));
+}
+
+function redirectToLogin() {
+  window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname)}`);
 }

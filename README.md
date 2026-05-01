@@ -37,6 +37,18 @@ Open these routes:
 - Evaluator dashboard: `http://localhost:3000/evaluator`
 - Admin dashboard alias: `http://localhost:3000/admin`
 
+Default evaluator password:
+
+```text
+123456
+```
+
+Set your own password before starting:
+
+```bash
+EVALUATOR_PASSWORD=your-strong-password npm start
+```
+
 ## Open On Phone
 
 Your phone and computer must be connected to the same Wi-Fi or hotspot.
@@ -101,7 +113,7 @@ npm start
 - Each update is posted to `POST /api/location`.
 - The backend stores the latest location per user in `data/locations.json`.
 - If `FIREBASE_DATABASE_URL` is set, the backend also mirrors each update to Firebase Realtime Database at `/locations/{userId}`.
-- The `/evaluator` dashboard subscribes to `GET /api/locations/stream` with Server-Sent Events and updates all map markers live.
+- The `/evaluator` dashboard requires login, then subscribes to `GET /api/locations/stream` with Server-Sent Events and updates all map markers live.
 
 ## Firebase Realtime Database
 
@@ -121,4 +133,4 @@ FIREBASE_AUTH_TOKEN=your_database_secret_or_token
 
 - Put the app behind HTTPS, for example Nginx, Caddy, Render, Fly.io, or Firebase Hosting.
 - Use Firebase as the primary source of truth for multi-instance deployments.
-- Add authentication before exposing the admin dashboard publicly.
+- Change `EVALUATOR_PASSWORD` before exposing the evaluator dashboard publicly.

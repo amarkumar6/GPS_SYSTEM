@@ -53,6 +53,13 @@ a {
   justify-content: space-between;
 }
 
+.topbar-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+}
+
 .eyebrow {
   color: var(--brand);
   font-size: 0.76rem;
@@ -354,6 +361,42 @@ button:disabled {
 
 .role-card-alt span {
   color: #785500;
+}
+
+.login-shell {
+  align-items: center;
+  display: grid;
+  min-height: 100svh;
+  padding: max(16px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+}
+
+.login-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 16px;
+  margin: 0 auto;
+  max-width: 420px;
+  padding: 20px;
+  width: 100%;
+}
+
+.login-form {
+  display: grid;
+  gap: 10px;
+}
+
+.login-message {
+  color: var(--danger);
+  font-size: 0.9rem;
+  min-height: 22px;
+}
+
+.inline-link {
+  color: var(--brand-dark);
+  font-weight: 800;
 }
 
 @media (min-width: 760px) {
