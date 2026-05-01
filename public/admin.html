@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#12343b">
+    <title>Evaluator | Live Locations</title>
+    <link rel="preconnect" href="https://unpkg.com">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="/styles.css">
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script defer src="/admin.js"></script>
+  </head>
+  <body class="admin-body">
+    <main class="admin-layout">
+      <header class="topbar admin-topbar">
+        <div>
+          <p class="eyebrow">Evaluator Role</p>
+          <h1>Live User Locations</h1>
+        </div>
+        <a class="icon-link" href="/user">User</a>
+      </header>
+
+      <section class="admin-map-wrap" aria-label="All users map">
+        <div id="adminMap"></div>
+        <div id="adminFallback" class="map-fallback">Waiting for live users...</div>
+      </section>
+
+      <section class="panel roster-panel">
+        <div class="section-heading">
+          <h2>Users</h2>
+          <span id="userCount">0 online</span>
+        </div>
+        <div id="userList" class="user-list"></div>
+      </section>
+    </main>
+  </body>
+</html>

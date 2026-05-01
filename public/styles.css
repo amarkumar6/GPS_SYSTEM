@@ -1,0 +1,425 @@
+:root {
+  --bg: #f4f7f4;
+  --ink: #142321;
+  --muted: #5e6d69;
+  --panel: #ffffff;
+  --line: #d9e2de;
+  --brand: #0b6f6a;
+  --brand-dark: #084f4c;
+  --accent: #e7b75f;
+  --danger: #b3261e;
+  --shadow: 0 14px 34px rgba(23, 42, 38, 0.14);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body {
+  min-height: 100%;
+  margin: 0;
+}
+
+button,
+input {
+  font: inherit;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app-shell,
+.admin-layout,
+.role-shell {
+  display: grid;
+  gap: 14px;
+  min-height: 100svh;
+  padding: max(14px, env(safe-area-inset-top)) 14px max(18px, env(safe-area-inset-bottom));
+}
+
+.topbar {
+  align-items: center;
+  display: flex;
+  gap: 14px;
+  justify-content: space-between;
+}
+
+.eyebrow {
+  color: var(--brand);
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0;
+  margin: 0 0 2px;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 1.45rem;
+  line-height: 1.1;
+}
+
+h2 {
+  font-size: 1rem;
+  margin-bottom: 6px;
+}
+
+.icon-link,
+button {
+  align-items: center;
+  border: 0;
+  border-radius: 8px;
+  cursor: pointer;
+  display: inline-flex;
+  font-weight: 800;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 14px;
+  text-decoration: none;
+}
+
+.icon-link {
+  background: #e7efec;
+  color: var(--brand-dark);
+}
+
+.panel,
+.status-card,
+.metric {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: 0 8px 22px rgba(23, 42, 38, 0.06);
+}
+
+.panel {
+  padding: 14px;
+}
+
+.panel p {
+  color: var(--muted);
+  font-size: 0.92rem;
+  line-height: 1.45;
+}
+
+label {
+  color: var(--muted);
+  display: block;
+  font-size: 0.82rem;
+  font-weight: 800;
+  margin-bottom: 8px;
+}
+
+.input-row {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: 1fr auto;
+}
+
+input {
+  background: #f8fbfa;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  min-height: 44px;
+  min-width: 0;
+  padding: 0 12px;
+}
+
+.input-row button,
+.primary-action {
+  background: var(--brand);
+  color: #fff;
+}
+
+.secondary-action {
+  background: #e7efec;
+  color: var(--brand-dark);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.map-wrap,
+.admin-map-wrap {
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  min-height: 46svh;
+  overflow: hidden;
+  position: relative;
+}
+
+#map,
+#adminMap {
+  height: 100%;
+  min-height: 46svh;
+  width: 100%;
+}
+
+.map-fallback {
+  align-items: center;
+  background: #dce8e2;
+  color: var(--muted);
+  display: flex;
+  font-weight: 800;
+  inset: 0;
+  justify-content: center;
+  padding: 24px;
+  position: absolute;
+  text-align: center;
+  z-index: 2;
+}
+
+.status-card {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: 1fr 88px;
+  padding: 12px;
+}
+
+.status-line {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  grid-column: 1 / -1;
+  min-height: 24px;
+}
+
+.status-dot {
+  background: var(--muted);
+  border-radius: 999px;
+  flex: 0 0 10px;
+  height: 10px;
+  width: 10px;
+}
+
+.status-dot[data-state="active"] {
+  background: #168b4d;
+  box-shadow: 0 0 0 6px rgba(22, 139, 77, 0.14);
+}
+
+.status-dot[data-state="pending"] {
+  background: var(--accent);
+}
+
+.status-dot[data-state="error"] {
+  background: var(--danger);
+}
+
+.primary-action {
+  width: 100%;
+}
+
+.metric-grid {
+  display: grid;
+  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.metric {
+  min-width: 0;
+  padding: 12px;
+}
+
+.metric span,
+.section-heading span,
+.user-row small {
+  color: var(--muted);
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 800;
+}
+
+.metric strong {
+  display: block;
+  font-size: 1.02rem;
+  line-height: 1.2;
+  margin-top: 4px;
+  overflow-wrap: anywhere;
+}
+
+.admin-layout {
+  grid-template-rows: auto minmax(360px, 1fr) auto;
+}
+
+.admin-map-wrap,
+#adminMap {
+  min-height: 52svh;
+}
+
+.section-heading {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.user-list {
+  display: grid;
+  gap: 8px;
+}
+
+.user-row {
+  align-items: center;
+  background: #f8fbfa;
+  border: 1px solid var(--line);
+  color: var(--ink);
+  display: grid;
+  gap: 6px;
+  grid-template-columns: 1fr;
+  height: auto;
+  justify-items: stretch;
+  padding: 12px;
+  text-align: left;
+  width: 100%;
+}
+
+.user-row strong,
+.coords {
+  overflow-wrap: anywhere;
+}
+
+.coords {
+  color: var(--brand-dark);
+  font-size: 0.88rem;
+  font-weight: 800;
+}
+
+.empty-state {
+  color: var(--muted);
+  padding: 8px 0;
+}
+
+.role-body {
+  background: linear-gradient(180deg, #edf5f1 0%, #f8faf7 100%);
+}
+
+.role-shell {
+  align-content: start;
+  margin: 0 auto;
+  max-width: 780px;
+}
+
+.role-grid {
+  display: grid;
+  gap: 12px;
+}
+
+.role-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  box-shadow: var(--shadow);
+  color: var(--ink);
+  display: grid;
+  gap: 8px;
+  min-height: 164px;
+  padding: 18px;
+  text-decoration: none;
+}
+
+.role-card span {
+  color: var(--brand);
+  font-size: 0.78rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.role-card strong {
+  font-size: 1.45rem;
+  line-height: 1.08;
+}
+
+.role-card small {
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.4;
+}
+
+.role-card-alt span {
+  color: #785500;
+}
+
+@media (min-width: 760px) {
+  .app-shell {
+    grid-template-columns: minmax(320px, 420px) minmax(420px, 1fr);
+    grid-template-rows: auto auto 1fr auto;
+    margin: 0 auto;
+    max-width: 1180px;
+    min-height: 100vh;
+    padding: 22px;
+  }
+
+  .topbar,
+  .identity-panel {
+    grid-column: 1 / -1;
+  }
+
+  .map-wrap {
+    grid-column: 2;
+    grid-row: 3 / 6;
+    min-height: 620px;
+  }
+
+  #map {
+    min-height: 620px;
+  }
+
+  .status-card,
+  .metric-grid,
+  .app-shell > .panel:not(.identity-panel) {
+    grid-column: 1;
+  }
+
+  .admin-layout {
+    grid-template-columns: minmax(300px, 380px) minmax(520px, 1fr);
+    grid-template-rows: auto minmax(620px, 1fr);
+    min-height: 100vh;
+    padding: 22px;
+  }
+
+  .admin-topbar {
+    grid-column: 1 / -1;
+  }
+
+  .admin-map-wrap {
+    grid-column: 2;
+    grid-row: 2;
+    min-height: 620px;
+  }
+
+  #adminMap {
+    min-height: 620px;
+  }
+
+  .roster-panel {
+    grid-column: 1;
+    grid-row: 2;
+    overflow: auto;
+  }
+
+  .role-shell {
+    align-content: center;
+    padding: 22px;
+  }
+
+  .role-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}

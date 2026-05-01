@@ -1,0 +1,14 @@
+{
+  "name": "live-location-tracker",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Mobile-friendly realtime location tracker with an admin dashboard.",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2"
+  }
+}
